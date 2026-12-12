@@ -30,7 +30,7 @@ You add business and client details, list the work with quantity and rate, set t
 1. React with TypeScript for the interface and the typed invoice model.
 2. Vite for local development and the production build.
 3. Plain CSS for the design system, document styling, charts and print rules.
-4. ESLint and Prettier for consistent, checked code.
+4. ESLint and Prettier for consistent, checked code, with Vitest unit tests for the core logic.
 5. Browser local storage for saved invoices, with no server and no account needed.
 
 ## How to run
@@ -42,6 +42,20 @@ You add business and client details, list the work with quantity and rate, set t
 5. Run `npm run lint` and `npm run format:check` to check the code.
 6. Run `npm run build` to check the production build.
 7. Run `npm run preview` to preview the production build.
+
+## Architecture
+
+The interface lives in `src/App.tsx` and renders the editor, the live document preview, the totals dashboard and the saved invoices table. All pure business logic lives in `src/lib/logic.ts`, separate from React, so it can be tested on its own. That module owns the typed invoice model, totals with discount before tax, balance due, amount in words, overdue detection, dashboard statistics, billed by month grouping, invoice number sequencing and validation. The component keeps only view state such as search, the status filter and the invoice being edited, and every figure on screen comes from the logic module applied to the current records.
+
+The data model is one typed invoice with business and client details, number, issue and due dates, currency, tax and discount rates, amount paid, status, payment terms, notes and a list of line items with quantity and rate. A saved invoice stores the full form plus its computed total, and the dashboard is always recomputed from the saved list rather than stored, so the numbers cannot drift. Records persist in browser local storage under a versioned key, so a future shape change can migrate cleanly.
+
+Key decisions worth noting. Overdue is a derived state, worked out from status and due date, never stored, so it stays correct as days pass. Discount applies before tax, matching common invoicing practice, and the amount paid is capped at the total so a balance can never go below zero. Printing uses dedicated print styles that show only the document, which keeps the output clean without a PDF library.
+
+Honest limitations. This is a portfolio build with sample data and no account system, so invoices live in one browser only and totals assume one currency across the saved list. A production version would add authentication, a hosted database, a PDF generation service for emailing invoices, online payment links, automatic reminder emails for overdue invoices, and multi currency reporting.
+
+## Tests
+
+Automated unit tests cover the logic module, including line item totals, discount and tax order, part payment and balance, amount in words, overdue detection, dashboard statistics, billed by month grouping, number sequencing and validation rules. Run them with `npm test`. Lint, format and the production build run with `npm run lint`, `npm run format:check` and `npm run build`.
 
 ## Sample data note
 
