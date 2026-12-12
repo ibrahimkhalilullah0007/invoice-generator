@@ -803,3 +803,128 @@ td {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* How it works journey and usability pass */
+.journey {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.journeyHead h2 {
+  font-family: var(--serif);
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+.journeyWho {
+  margin: 0;
+  color: var(--grey);
+  line-height: 1.6;
+  max-width: 760px;
+}
+.journeyWho strong {
+  color: var(--ink);
+}
+.journeySteps {
+  list-style: none;
+  counter-reset: journeyStep;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+.journeySteps li {
+  counter-increment: journeyStep;
+  padding: 16px 16px 4px 0;
+}
+.journeySteps li::before {
+  content: counter(journeyStep);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--stamp);
+  color: var(--stamp);
+  font-family: var(--mono);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.journeySteps strong {
+  display: block;
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+.journeySteps p {
+  margin: 0;
+  color: var(--grey);
+  line-height: 1.55;
+  font-size: 14px;
+}
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.fieldError {
+  display: block;
+  margin-top: 6px;
+  color: var(--stamp);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.fieldHint {
+  display: block;
+  margin-top: 6px;
+  color: var(--grey);
+  line-height: 1.45;
+}
+input[aria-invalid="true"] {
+  border-color: var(--stamp);
+}
+.stickyActions {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  align-items: center;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.14);
+  padding: 12px;
+}
+.stickyBalance {
+  margin-right: auto;
+  color: var(--grey);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.stickyBalance strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.centerActions {
+  justify-content: center;
+  margin-top: 16px;
+}
+@media (max-width: 560px) {
+  .journey {
+    padding: 18px;
+  }
+  .stickyBalance {
+    width: 100%;
+  }
+}

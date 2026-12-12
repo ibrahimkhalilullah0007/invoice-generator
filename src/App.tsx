@@ -16,6 +16,7 @@ import {
   type SavedInvoice,
   type Status,
 } from "./lib/logic";
+import Journey from "./Journey";
 
 type StatusFilter = "All statuses" | Status | "Overdue";
 
@@ -262,6 +263,7 @@ export default function App() {
   const [message, setMessage] = useState("Sample invoices are loaded so you can explore every feature right away.");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("All statuses");
+  const [lastDeleted, setLastDeleted] = useState<{ entry: SavedInvoice; index: number } | null>(null);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
@@ -364,9 +366,26 @@ export default function App() {
   }
 
   function deleteInvoice(entry: SavedInvoice) {
+    const index = saved.findIndex((savedEntry) => savedEntry.id === entry.id);
+    setLastDeleted({ entry, index: Math.max(0, index) });
     setSaved((current) => current.filter((savedEntry) => savedEntry.id !== entry.id));
     if (editingId === entry.id) setEditingId(null);
     setMessage("Invoice " + entry.form.invoiceNumber + " deleted from this browser.");
+  }
+
+  function undoDelete() {
+    if (!lastDeleted) return;
+    setSaved((current) => {
+      const next = [...current];
+      next.splice(Math.min(lastDeleted.index, next.length), 0, lastDeleted.entry);
+      return next;
+    });
+    setMessage("Invoice " + lastDeleted.entry.form.invoiceNumber + " restored to the saved list.");
+    setLastDeleted(null);
+  }
+
+  function fieldError(keyword: string): string | undefined {
+    return errors.find((problem) => problem.toLowerCase().includes(keyword));
   }
 
   function setEntryStatus(entry: SavedInvoice, status: Status) {
@@ -436,6 +455,8 @@ export default function App() {
         </div>
       </header>
 
+      <Journey />
+
       <section className="dashboard noPrint" aria-label="Invoice totals dashboard">
         <article>
           <span>Total billed</span>
@@ -485,9 +506,14 @@ export default function App() {
         </article>
       </section>
 
-      <p className="status noPrint" role="status">
-        {message}
-      </p>
+      <div className="status noPrint" role="status">
+        <span>{message}</span>
+        {lastDeleted && (
+          <button type="button" className="ghost smallBtn" onClick={undoDelete}>
+            Undo delete
+          </button>
+        )}
+      </div>
 
       {errors.length > 0 && (
         <section className="errorBox noPrint" aria-label="Validation messages">
@@ -520,17 +546,22 @@ export default function App() {
               Business name
               <input
                 value={form.businessName}
+                aria-invalid={Boolean(fieldError("business name"))}
                 onChange={(e) => updateField("businessName", e.target.value)}
                 placeholder="Your business name"
               />
+              {fieldError("business name") && <small className="fieldError">{fieldError("business name")}</small>}
             </label>
             <label>
               Business email
               <input
+                type="email"
                 value={form.businessEmail}
+                aria-invalid={Boolean(fieldError("business email"))}
                 onChange={(e) => updateField("businessEmail", e.target.value)}
                 placeholder="you@example.com"
               />
+              {fieldError("business email") && <small className="fieldError">{fieldError("business email")}</small>}
             </label>
           </div>
           <label>
@@ -548,17 +579,22 @@ export default function App() {
               Client name
               <input
                 value={form.clientName}
+                aria-invalid={Boolean(fieldError("client name"))}
                 onChange={(e) => updateField("clientName", e.target.value)}
                 placeholder="Client name"
               />
+              {fieldError("client name") && <small className="fieldError">{fieldError("client name")}</small>}
             </label>
             <label>
               Client email
               <input
+                type="email"
                 value={form.clientEmail}
+                aria-invalid={Boolean(fieldError("client email"))}
                 onChange={(e) => updateField("clientEmail", e.target.value)}
                 placeholder="client@example.com"
               />
+              {fieldError("client email") && <small className="fieldError">{fieldError("client email")}</small>}
             </label>
           </div>
           <label>
@@ -574,7 +610,13 @@ export default function App() {
           <div className="grid3">
             <label>
               Invoice number
-              <input value={form.invoiceNumber} onChange={(e) => updateField("invoiceNumber", e.target.value)} />
+              <input
+                value={form.invoiceNumber}
+                aria-invalid={Boolean(fieldError("invoice number"))}
+                onChange={(e) => updateField("invoiceNumber", e.target.value)}
+              />
+              <small className="fieldHint">Must be unique across your saved invoices.</small>
+              {fieldError("invoice number") && <small className="fieldError">{fieldError("invoice number")}</small>}
             </label>
             <label>
               Status
@@ -600,7 +642,13 @@ export default function App() {
             </label>
             <label>
               Due date
-              <input type="date" value={form.dueDate} onChange={(e) => updateField("dueDate", e.target.value)} />
+              <input
+                type="date"
+                value={form.dueDate}
+                aria-invalid={Boolean(fieldError("due date"))}
+                onChange={(e) => updateField("dueDate", e.target.value)}
+              />
+              {fieldError("due date") && <small className="fieldError">{fieldError("due date")}</small>}
             </label>
             <label>
               Currency symbol
@@ -710,7 +758,10 @@ export default function App() {
             />
           </label>
 
-          <div className="actions big">
+          <div className="actions big stickyActions">
+            <span className="stickyBalance">
+              Balance due <strong>{formatMoney(totals.balance, form.currency)}</strong>
+            </span>
             <button type="button" className="primary" onClick={saveInvoice}>
               {editingId ? "Save changes" : "Save invoice"}
             </button>
@@ -830,6 +881,7 @@ export default function App() {
           <label>
             Search saved invoices
             <input
+              type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by number or client"
@@ -850,9 +902,14 @@ export default function App() {
           <div className="empty">
             <h3>No saved invoices yet</h3>
             <p>Fill in the form and choose Save invoice. Your saved copy will appear here for quick loading later.</p>
-            <button type="button" className="primary" onClick={restoreSamples}>
-              Restore sample invoices
-            </button>
+            <div className="actions centerActions">
+              <button type="button" className="primary" onClick={newInvoice}>
+                Start a new invoice
+              </button>
+              <button type="button" className="ghost" onClick={restoreSamples}>
+                Restore sample invoices
+              </button>
+            </div>
           </div>
         ) : visibleSaved.length === 0 ? (
           <div className="empty">

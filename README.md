@@ -10,6 +10,18 @@ Source code: https://github.com/ibrahimkhalilullah0007/invoice-generator
 
 You add business and client details, list the work with quantity and rate, set tax, discount, payment terms and status, and watch the totals update as you type. A live preview shows the finished document, including the balance due and the amount written out in words. Saved invoices live in a searchable table, and a dashboard header totals everything billed, collected, outstanding and overdue from that saved data.
 
+## Customer journey
+
+Who it is for: a freelancer or small business owner who bills clients and wants to know who has paid.
+
+1. Enter business and client details, then invoice number, dates, currency, status and payment terms.
+2. List the work as line items with quantity and rate, then set discount, tax and amount already paid while totals update live.
+3. Check the document preview, including balance due and the total written out in words.
+4. Save the invoice, then print a clean page that shows only the document.
+5. Track the money by searching and filtering saved invoices, marking them sent or paid, and reading billed, collected, outstanding and overdue totals. Invoices shown are sample data.
+
+Usability touches include undo after a delete, inline errors beside the field that needs attention, and a sticky save bar that keeps the balance due in view.
+
 ## Key features
 
 1. Business and client details with name, email and address fields, plus invoice number, dates, currency, status and payment terms.
