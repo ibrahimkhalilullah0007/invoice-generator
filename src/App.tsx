@@ -739,7 +739,7 @@ export default function App() {
                 </p>
                 <p>
                   <span>Status</span>
-                  <strong>{displayStatus(form)}</strong>
+                  <strong className="stamp">{displayStatus(form)}</strong>
                 </p>
                 <p>
                   <span>Issued</span>
