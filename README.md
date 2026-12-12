@@ -1,53 +1,48 @@
 # Invoice Generator
 
-A portfolio project by Ibrahim Khalil Ullah, a full stack developer who works with React, Node.js, TypeScript, Express and MongoDB.
+A polished invoicing app built by Ibrahim Khalil Ullah as a portfolio project in December 2026. It helps a freelancer or small business create a clean invoice in minutes, track who has paid, and see the money picture at a glance.
 
-Live demo: link will be added after Vercel connection.
+Live demo: https://invoice-generator-theta-rose.vercel.app
 
-GitHub link: link will be added after GitHub connection.
+Source code: https://github.com/ibrahimkhalilullah0007/invoice-generator
 
 ## What it does
 
-This app helps a freelancer or small business create a clean invoice in minutes. You add business and client details, list the work with quantity and rate, set tax and discount, and watch the totals update as you type. A live preview shows the finished document, and the print view produces a tidy page that is ready to share with a client.
+You add business and client details, list the work with quantity and rate, set tax, discount, payment terms and status, and watch the totals update as you type. A live preview shows the finished document, including the balance due and the amount written out in words. Saved invoices live in a searchable table, and a dashboard header totals everything billed, collected, outstanding and overdue from that saved data.
 
-## Features
+## Key features
 
-1. Business and client details form with name, email and address fields.
-2. Line items with add and remove rows, plus quantity and rate on every row.
-3. Automatic subtotal, discount, tax and total calculations.
-4. Currency choice covering dollar, pound, euro and taka.
-5. Invoice preview styled like a real document with a clear total due.
-6. Print view that shows only the invoice document on the page.
-7. Saved invoices list stored in the browser, with load and delete actions.
-8. Friendly validation messages that point to the exact field to fix.
-9. Empty state guidance when no invoice has been saved yet.
-10. Sample invoice loaded at the start so every feature can be explored right away.
+1. Business and client details with name, email and address fields, plus invoice number, dates, currency, status and payment terms.
+2. Line items with add and remove rows, quantity and rate on every row, and a live amount for each row.
+3. Automatic subtotal, discount, tax, total, amount paid and balance due calculations.
+4. Amount in words on the document, written out from the computed total.
+5. Totals dashboard with billed, collected, outstanding and overdue figures, a collected rate bar and a billed by month chart, all computed from the saved invoices.
+6. Saved invoices table with Draft, Sent, Paid and Overdue status, where overdue is worked out from the due date.
+7. Search and status filtering for saved invoices, with load, duplicate, mark paid, mark sent and delete actions.
+8. New invoice numbering that continues the sequence from the saved records.
+9. Friendly validation covering emails, dates, line items, tax, discount, amount paid and duplicate invoice numbers.
+10. Print view that shows only the invoice document on the page.
+11. Rich sample data with eight invoices across clients, amounts, dates and statuses, plus a restore samples action.
+12. Browser storage persistence, clear empty states and a responsive layout that stays usable on a phone.
 
 ## Stack
 
 1. React with TypeScript for the interface and the typed invoice model.
 2. Vite for local development and the production build.
-3. Plain CSS for the layout, the document styling and the print rules.
-4. Browser local storage for saved invoices, with no server and no account needed.
+3. Plain CSS for the design system, document styling, charts and print rules.
+4. ESLint and Prettier for consistent, checked code.
+5. Browser local storage for saved invoices, with no server and no account needed.
 
 ## How to run
 
-1. Open the project folder in a terminal.
-2. Install the packages with `npm install`.
-3. Start the local site with `npm run dev`.
-4. Open the local address that the terminal prints.
-5. Build for production with `npm run build`.
-6. Preview the production build with `npm run preview`.
+1. Open a terminal in this project folder.
+2. Run `npm install` to install the packages.
+3. Run `npm run dev` to start the local site.
+4. Open the local address shown in the terminal.
+5. Run `npm run lint` and `npm run format:check` to check the code.
+6. Run `npm run build` to check the production build.
+7. Run `npm run preview` to preview the production build.
 
-## What it proves to an employer
+## Sample data note
 
-1. Confident form handling with controlled inputs and a typed data model.
-2. Real business logic for money totals, tax and discount.
-3. Careful validation with clear guidance for the user.
-4. Browser storage used well, including loading and deleting saved records.
-5. Print styling that turns a screen view into a clean document.
-6. Responsive design that stays usable on a phone and on a desktop.
-
-## Honesty note
-
-This is a portfolio project built to show skill. All names, addresses and amounts in the sample invoice are invented sample data. No real client, business or result is claimed anywhere in this project.
+All names, addresses, amounts and dates in the sample invoices are invented sample data created for this portfolio build. Sample appears in every business and client name. No real client, business, payment or result is claimed anywhere in this project, and no data leaves the browser.
