@@ -69,6 +69,13 @@ Honest limitations. This is a portfolio build with sample data and no account sy
 
 Automated unit tests cover the logic module, including line item totals, discount and tax order, part payment and balance, amount in words, overdue detection, dashboard statistics, billed by month grouping, number sequencing and validation rules. Run them with `npm test`. Lint, format and the production build run with `npm run lint`, `npm run format:check` and `npm run build`.
 
+## Quality notes
+
+1. Amount in words rounds to cents before it writes the words, so an amount that rounds up to a whole unit reads cleanly. Amounts under one unit, very large amounts and invalid values are covered by tests.
+2. Totals stay finite when a number field is cleared, and validation names the field that needs a real number instead of saving a broken invoice.
+3. The client count treats spacing and letter case as the same client, so the dashboard does not inflate the number.
+4. The monthly chart carries a proper image role with its label, and validation messages announce themselves when they appear.
+
 ## Sample data note
 
 All names, addresses, amounts and dates in the sample invoices are invented sample data created for this portfolio build. Sample appears in every business and client name. No real client, business, payment or result is claimed anywhere in this project, and no data leaves the browser.

@@ -55,13 +55,20 @@ export interface InvoiceTotals {
   balance: number;
 }
 
+function safeNumber(value: number): number {
+  return Number.isFinite(value) ? value : 0;
+}
+
 export function totalsFor(form: InvoiceForm): InvoiceTotals {
-  const subtotal = form.items.reduce((sum, item) => sum + Math.max(0, item.quantity) * Math.max(0, item.rate), 0);
-  const discount = subtotal * (Math.min(100, Math.max(0, form.discountRate)) / 100);
+  const subtotal = form.items.reduce(
+    (sum, item) => sum + Math.max(0, safeNumber(item.quantity)) * Math.max(0, safeNumber(item.rate)),
+    0,
+  );
+  const discount = subtotal * (Math.min(100, Math.max(0, safeNumber(form.discountRate))) / 100);
   const taxable = subtotal - discount;
-  const tax = taxable * (Math.max(0, form.taxRate) / 100);
+  const tax = taxable * (Math.max(0, safeNumber(form.taxRate)) / 100);
   const total = taxable + tax;
-  const paid = Math.min(total, Math.max(0, form.amountPaid));
+  const paid = Math.min(total, Math.max(0, safeNumber(form.amountPaid)));
   return { subtotal, discount, taxable, tax, total, paid, balance: total - paid };
 }
 
@@ -105,10 +112,14 @@ function wordsUnderThousand(value: number): string {
 }
 
 export function amountInWords(amount: number): string {
-  const whole = Math.floor(amount);
-  const cents = Math.round((amount - whole) * 100);
+  if (!Number.isFinite(amount) || amount <= 0) return "Zero only";
+  // Round to cents first, so 1.999 reads as two and never as one hundred cents.
+  const rounded = Math.round(amount * 100) / 100;
+  const whole = Math.floor(rounded);
+  const cents = Math.round((rounded - whole) * 100);
   if (whole === 0 && cents === 0) return "Zero only";
   const scales: Array<[number, string]> = [
+    [1000000000, "billion"],
     [1000000, "million"],
     [1000, "thousand"],
     [1, ""],
@@ -122,7 +133,7 @@ export function amountInWords(amount: number): string {
       remaining = remaining % scale;
     }
   }
-  let result = parts.join(" ");
+  let result = parts.length > 0 ? parts.join(" ") : "zero";
   if (cents > 0) result += " and " + wordsUnderThousand(cents) + " cents";
   return result.charAt(0).toUpperCase() + result.slice(1) + " only";
 }
@@ -161,7 +172,8 @@ export function dashboardStats(saved: SavedInvoice[], today: string = dateOffset
     overdueCount: overdueEntries.length,
     overdueAmount: overdueEntries.reduce((sum, entry) => sum + balanceOf(entry), 0),
     paidCount: saved.filter((entry) => entry.form.status === "Paid").length,
-    clients: new Set(saved.map((entry) => entry.form.clientName)).size,
+    clients: new Set(saved.map((entry) => entry.form.clientName.trim().toLowerCase()).filter((name) => name !== ""))
+      .size,
     collectedRate: billed > 0 ? Math.round((collected / billed) * 100) : 0,
   };
 }
@@ -219,21 +231,23 @@ export function validateInvoice(form: InvoiceForm, saved: SavedInvoice[], editin
   if (form.items.length === 0) problems.push("Add at least one line item.");
   form.items.forEach((entry, index) => {
     if (!entry.description.trim()) problems.push("Describe line item " + String(index + 1) + ".");
-    if (entry.quantity <= 0) {
+    if (!Number.isFinite(entry.quantity) || entry.quantity <= 0) {
       problems.push("Quantity must be above zero on line item " + String(index + 1) + ".");
     }
-    if (entry.rate < 0) {
+    if (!Number.isFinite(entry.rate) || entry.rate < 0) {
       problems.push("Rate cannot be below zero on line item " + String(index + 1) + ".");
     }
   });
-  if (form.taxRate < 0 || form.taxRate > 100) {
+  if (!Number.isFinite(form.taxRate) || form.taxRate < 0 || form.taxRate > 100) {
     problems.push("Tax must sit between zero and one hundred percent.");
   }
-  if (form.discountRate < 0 || form.discountRate > 100) {
+  if (!Number.isFinite(form.discountRate) || form.discountRate < 0 || form.discountRate > 100) {
     problems.push("Discount must sit between zero and one hundred percent.");
   }
-  if (form.amountPaid < 0) problems.push("Amount paid cannot be below zero.");
-  if (form.amountPaid > totals.total && totals.total > 0) {
+  if (!Number.isFinite(form.amountPaid) || form.amountPaid < 0) {
+    problems.push("Amount paid cannot be below zero.");
+  }
+  if (Number.isFinite(form.amountPaid) && form.amountPaid > totals.total) {
     problems.push("Amount paid is higher than the invoice total.");
   }
   const duplicate = saved.some(

@@ -489,7 +489,7 @@ export default function App() {
         </article>
         <article className="chartCard">
           <span>Billed by month</span>
-          <div className="monthChart" aria-label="Amount billed in each of the last six months">
+          <div className="monthChart" role="img" aria-label="Amount billed in each of the last six months">
             {monthRows.map((row) => (
               <div className="monthCol" key={row.label}>
                 <span
@@ -516,7 +516,7 @@ export default function App() {
       </div>
 
       {errors.length > 0 && (
-        <section className="errorBox noPrint" aria-label="Validation messages">
+        <section className="errorBox noPrint" role="alert" aria-label="Validation messages">
           <h2>Please check these points</h2>
           <ol>
             {errors.map((error) => (

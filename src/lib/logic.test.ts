@@ -100,6 +100,32 @@ describe("amount in words", () => {
     expect(amountInWords(1234.5)).toBe("One thousand two hundred thirty four and fifty cents only");
     expect(amountInWords(1000000)).toBe("One million only");
   });
+
+  it("rounds cents cleanly and handles small, large and invalid amounts", () => {
+    expect(amountInWords(0.5)).toBe("Zero and fifty cents only");
+    expect(amountInWords(1.999)).toBe("Two only");
+    expect(amountInWords(0.999)).toBe("One only");
+    expect(amountInWords(1000000000)).toBe("One billion only");
+    expect(amountInWords(-5)).toBe("Zero only");
+    expect(amountInWords(Number.NaN)).toBe("Zero only");
+  });
+
+  it("keeps totals finite when a number field is cleared", () => {
+    const totals = totalsFor(
+      form({
+        taxRate: Number.NaN,
+        discountRate: Number.NaN,
+        amountPaid: Number.NaN,
+        items: [
+          { id: "a", description: "Design", quantity: Number.NaN, rate: 100 },
+          { id: "b", description: "Review", quantity: 2, rate: 50 },
+        ],
+      }),
+    );
+    expect(totals.subtotal).toBe(100);
+    expect(totals.total).toBe(100);
+    expect(totals.balance).toBe(100);
+  });
 });
 
 describe("status and overdue logic", () => {
@@ -155,6 +181,15 @@ describe("dashboard statistics", () => {
     const stats = dashboardStats([], "2026-12-12");
     expect(stats.billed).toBe(0);
     expect(stats.collectedRate).toBe(0);
+  });
+
+  it("counts the same client once across spacing and letter case", () => {
+    const entries = [
+      saved({ invoiceNumber: "INV 1", clientName: "Bright Retail Sample" }, "a"),
+      saved({ invoiceNumber: "INV 2", clientName: "  bright retail sample " }, "b"),
+      saved({ invoiceNumber: "INV 3", clientName: "" }, "c"),
+    ];
+    expect(dashboardStats(entries, "2026-12-12").clients).toBe(1);
   });
 
   it("groups billed amounts by month for the last six months", () => {
@@ -220,5 +255,20 @@ describe("validation", () => {
     );
     expect(problems).toContain("That invoice number is already used by a saved invoice.");
     expect(validateInvoice(form(), [existing], "existing")).toEqual([]);
+  });
+
+  it("flags cleared number fields and payment on a zero total invoice", () => {
+    const problems = validateInvoice(
+      form({
+        taxRate: Number.NaN,
+        amountPaid: 10,
+        items: [{ id: "a", description: "Free review", quantity: Number.NaN, rate: 0 }],
+      }),
+      [],
+      null,
+    );
+    expect(problems).toContain("Quantity must be above zero on line item 1.");
+    expect(problems).toContain("Tax must sit between zero and one hundred percent.");
+    expect(problems).toContain("Amount paid is higher than the invoice total.");
   });
 });
